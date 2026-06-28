@@ -1,5 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using UniversityTasksDbFirstApi.Data;
+using UniversityTasksDbFirstApi.Services;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -10,6 +11,8 @@ builder.Services.AddOpenApi();
 
 builder.Services.AddDbContext<UniversityTasksDbContext>(options =>
     options.UseSqlServer(builder.Configuration.GetConnectionString("DefaultConnection")));
+    
+builder.Services.AddScoped<SubmissionService>();
 
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
