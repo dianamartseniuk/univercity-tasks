@@ -56,4 +56,22 @@ public class SubmissionsController : ControllerBase
             return BadRequest(ex.Message);
         }
     }
+
+    [HttpDelete("{idSubmission}")]
+    public async Task<IActionResult> DeleteSubmission([FromRoute] int idSubmission)
+    {
+        try
+        {
+            await _submissionService.DeleteSubmissionAsync(idSubmission);
+            return NoContent();
+        }
+        catch (KeyNotFoundException ex)
+        {
+            return NotFound(ex.Message);
+        }
+        catch (ArgumentException ex)
+        {
+            return BadRequest(ex.Message);
+        }
+    }
 }

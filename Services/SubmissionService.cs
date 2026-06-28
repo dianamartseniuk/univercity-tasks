@@ -174,4 +174,23 @@ public class SubmissionService
             Feedback = submission.Feedback
         };
     }
+
+    public async Task DeleteSubmissionAsync(int idSubmission)
+    {
+        var submission = await _context.Submissions
+            .FirstOrDefaultAsync(s => s.SubmissionId == idSubmission);
+
+        if (submission is null)
+        {
+            throw new KeyNotFoundException("Submission was not found.");
+        }
+
+        if (submission.Status == "Graded")
+        {
+            throw new ArgumentException("Graded submission cannot be deleted.");
+        }
+
+        _context.Submissions.Remove(submission);
+        await _context.SaveChangesAsync();
+    }
 }
