@@ -36,4 +36,24 @@ public class SubmissionsController : ControllerBase
             return BadRequest(ex.Message);
         }
     }
+
+    [HttpPut("{idSubmission}/grade")]
+    public async Task<ActionResult<SubmissionDto>> GradeSubmission(
+        [FromRoute] int idSubmission,
+        [FromBody] GradeSubmissionDto dto)
+    {
+        try
+        {
+            var submission = await _submissionService.GradeSubmissionAsync(idSubmission, dto);
+            return Ok(submission);
+        }
+        catch (KeyNotFoundException ex)
+        {
+            return NotFound(ex.Message);
+        }
+        catch (ArgumentException ex)
+        {
+            return BadRequest(ex.Message);
+        }
+    }
 }

@@ -135,4 +135,43 @@ public class SubmissionService
             Feedback = submission.Feedback
         };
     }
+
+    public async Task<SubmissionDto> GradeSubmissionAsync(int idSubmission, GradeSubmissionDto dto)
+    {
+        var submission = await _context.Submissions
+            .Include(s => s.Assignment)
+            .FirstOrDefaultAsync(s => s.SubmissionId == idSubmission);
+
+        if (submission is null)
+        {
+            throw new KeyNotFoundException("Submission was not found.");
+        }
+
+        if (dto.Score < 0)
+        {
+            throw new ArgumentException("Score cannot be less than 0.");
+        }
+
+        if (dto.Score > submission.Assignment.MaxPoints)
+        {
+            throw new ArgumentException("Score cannot be greater than assignment max points.");
+        }
+
+        submission.Score = dto.Score;
+        submission.Feedback = dto.Feedback;
+        submission.Status = "Graded";
+
+        await _context.SaveChangesAsync();
+
+        return new SubmissionDto
+        {
+            SubmissionId = submission.SubmissionId,
+            AssignmentId = submission.AssignmentId,
+            AssignmentTitle = submission.Assignment.Title,
+            RepositoryUrl = submission.RepositoryUrl,
+            Status = submission.Status,
+            Score = submission.Score,
+            Feedback = submission.Feedback
+        };
+    }
 }
